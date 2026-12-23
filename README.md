@@ -39,5 +39,5 @@ For any 4-bit number `num` (`0..15`):
 Created with the help of:
 - **Kareem** ([@KareemMo15](https://github.com/KareemMo15))
 - **Fatema Tharwat**
-- **Essam Mohamed**
+- **Essam Mohamed** ([@eng-essam](https://github.com/eng-essam))
 - **Yousef Ashraf**
