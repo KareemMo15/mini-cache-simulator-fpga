@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>4-Line Direct-Mapped Cache Demo Simulator</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+</head>
+<body class="bg-[#0b0f17] text-[#e5e7eb] antialiased m-0 p-4 sm:p-6">
+  <div class="max-w-5xl mx-auto space-y-4">
+
+    <!-- Header -->
+    <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#242c3a]">
+      <div>
+        <h1 class="text-lg sm:text-xl font-semibold tracking-tight text-white">4-Line Direct-Mapped Cache Simulator</h1>
+        <p class="text-xs text-[#9ca3af]">
+          1-for-1 behavioral model of <span class="font-mono text-[#d1d5db]">cache_demo.vhd</span> (RZ-EasyFPGA A2.2)
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-3 text-xs">
+        <label class="flex items-center gap-2 cursor-pointer select-none bg-[#131923] border border-[#242c3a] rounded-lg px-3 py-1.5 hover:border-[#374151]">
+          <input id="soundToggle" type="checkbox" checked class="accent-[#3b82f6]" />
+          <span>2 kHz Buzzer Sound</span>
+        </label>
+        <label class="flex items-center gap-2 cursor-pointer select-none bg-[#131923] border border-[#242c3a] rounded-lg px-3 py-1.5 hover:border-[#374151]">
+          <input id="polarityToggle" type="checkbox" class="accent-[#3b82f6]" />
+          <span>Show Active-Low Kit Signals</span>
+        </label>
+      </div>
+    </div>
+
+    <!-- Main Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+      <!-- Left: FPGA Board Panel -->
+      <div class="lg:col-span-6 bg-[#131923] border border-[#242c3a] rounded-xl p-4 space-y-5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-[#9ca3af]">
+            FPGA Board Front Panel
+          </span>
+          <span id="viewBadge" class="text-xs font-mono px-2.5 py-0.5 rounded bg-[#1e2636] border border-[#2e394d] text-[#e5e7eb]">
+            View 0: Boxes
+          </span>
+        </div>
+
+        <!-- 4-Digit 7-Segment Display -->
+        <div class="bg-[#07090d] border border-[#242c3a] rounded-xl p-4 flex flex-col items-center gap-2">
+          <div id="segContainer" class="grid grid-cols-4 gap-3 sm:gap-4 w-full max-w-xs"></div>
+          <div class="grid grid-cols-4 gap-3 sm:gap-4 w-full max-w-xs text-center text-xs font-mono text-[#6b7280]">
+            <span>DIG1</span>
+            <span>DIG2</span>
+            <span>DIG3</span>
+            <span>DIG4</span>
+          </div>
+        </div>
+
+        <!-- 4 LEDs + Buzzer -->
+        <div class="grid grid-cols-5 gap-2 text-center">
+          <div class="bg-[#0d121a] border border-[#242c3a] rounded-lg p-2 flex flex-col items-center gap-1.5">
+            <span id="led0" class="w-4 h-4 rounded-full border border-[#374151] transition-all"></span>
+            <span class="text-xs font-mono text-[#e5e7eb]">LED1</span>
+            <span class="text-xs text-[#9ca3af]">Hit</span>
+          </div>
+          <div class="bg-[#0d121a] border border-[#242c3a] rounded-lg p-2 flex flex-col items-center gap-1.5">
+            <span id="led1" class="w-4 h-4 rounded-full border border-[#374151] transition-all"></span>
+            <span class="text-xs font-mono text-[#e5e7eb]">LED2</span>
+            <span class="text-xs text-[#9ca3af]">Miss</span>
+          </div>
+          <div class="bg-[#0d121a] border border-[#242c3a] rounded-lg p-2 flex flex-col items-center gap-1.5 opacity-55">
+            <span id="led2" class="w-4 h-4 rounded-full border border-[#374151]"></span>
+            <span class="text-xs font-mono text-[#e5e7eb]">LED3</span>
+            <span class="text-xs text-[#9ca3af]">Unused</span>
+          </div>
+          <div class="bg-[#0d121a] border border-[#242c3a] rounded-lg p-2 flex flex-col items-center gap-1.5">
+            <span id="led3" class="w-4 h-4 rounded-full border border-[#374151] transition-all"></span>
+            <span class="text-xs font-mono text-[#e5e7eb]">LED4</span>
+            <span class="text-xs text-[#9ca3af]">Run</span>
+          </div>
+          <div class="bg-[#0d121a] border border-[#242c3a] rounded-lg p-2 flex flex-col items-center gap-1.5">
+            <span id="buzDot" class="w-4 h-4 rounded-full border border-[#374151] transition-all"></span>
+            <span class="text-xs font-mono text-[#e5e7eb]">BEEP</span>
+            <span class="text-xs text-[#9ca3af]">180ms</span>
+          </div>
+        </div>
+
+        <!-- Buttons: KEY1..KEY4 + RESET -->
+        <div class="space-y-2">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <button id="btnKey1" class="px-3 py-2.5 rounded-lg bg-[#2563eb] hover:bg-[#1d4ed8] text-white font-medium text-xs active:scale-95 transition cursor-pointer">
+              <div class="font-mono font-bold">KEY1</div>
+              <div class="opacity-90">Step 1</div>
+            </button>
+            <button id="btnKey2" class="px-3 py-2.5 rounded-lg bg-[#1e2636] hover:bg-[#273145] text-[#e5e7eb] border border-[#2e394d] font-medium text-xs active:scale-95 transition cursor-pointer">
+              <div class="font-mono font-bold">KEY2</div>
+              <div class="text-[#9ca3af]">Auto-Run</div>
+            </button>
+            <button id="btnKey3" class="px-3 py-2.5 rounded-lg bg-[#1e2636] hover:bg-[#273145] text-[#e5e7eb] border border-[#2e394d] font-medium text-xs active:scale-95 transition cursor-pointer">
+              <div class="font-mono font-bold">KEY3</div>
+              <div class="text-[#9ca3af]">Next List</div>
+            </button>
+            <button id="btnKey4" class="px-3 py-2.5 rounded-lg bg-[#1e2636] hover:bg-[#273145] text-[#e5e7eb] border border-[#2e394d] font-medium text-xs active:scale-95 transition cursor-pointer">
+              <div class="font-mono font-bold">KEY4</div>
+              <div class="text-[#9ca3af]">Next View</div>
+            </button>
+          </div>
+          <button id="btnReset" class="w-full px-3 py-2 rounded-lg bg-[#dc2626] hover:bg-[#b91c1c] text-white font-medium text-xs active:scale-[0.99] transition cursor-pointer">
+            RESET (Clear Cache &amp; Counters)
+          </button>
+        </div>
+      </div>
+
+      <!-- Right: Internal Cache State -->
+      <div class="lg:col-span-6 space-y-4">
+
+        <!-- Cache Table (4 Direct-Mapped Boxes) -->
+        <div class="bg-[#131923] border border-[#242c3a] rounded-xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-[#9ca3af]">
+              4-Line Direct-Mapped Cache Memory
+            </span>
+            <div class="flex items-center gap-3 text-xs font-mono">
+              <span class="text-[#4ade80] font-semibold">Hits: <span id="hitsVal">0</span></span>
+              <span class="text-[#f87171] font-semibold">Misses: <span id="missVal">0</span></span>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs font-mono border-collapse">
+              <thead>
+                <tr class="border-b border-[#242c3a] text-[#9ca3af] text-left">
+                  <th class="py-1.5 px-2">Box (idx)</th>
+                  <th class="py-1.5 px-2">Valid</th>
+                  <th class="py-1.5 px-2">Tag (num/4)</th>
+                  <th class="py-1.5 px-2">Stored Number</th>
+                </tr>
+              </thead>
+              <tbody id="cacheRows"></tbody>
+            </table>
+          </div>
+
+          <!-- Address Decode Readout -->
+          <div id="decodeBox" class="bg-[#0d121a] border border-[#242c3a] rounded-lg px-3 py-2 text-xs font-mono text-[#9ca3af]">
+            Press <span class="text-white font-semibold">KEY1</span> to step or <span class="text-white font-semibold">KEY2</span> to auto-run.
+          </div>
+        </div>
+
+        <!-- ROM List Sequence -->
+        <div class="bg-[#131923] border border-[#242c3a] rounded-xl p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-[#9ca3af]">
+              Active ROM List
+            </span>
+            <span id="listTitle" class="text-xs font-mono font-semibold text-white"></span>
+          </div>
+          <div id="romStrip" class="grid grid-cols-8 gap-1.5"></div>
+        </div>
+
+        <!-- Signal Pin Readout -->
+        <div class="bg-[#131923] border border-[#242c3a] rounded-xl p-4 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-[#9ca3af]">
+              Live VHDL Port Signals
+            </span>
+            <span id="polLabel" class="text-xs font-mono text-[#9ca3af]">Active-High (VWF)</span>
+          </div>
+          <div id="pinReadout" class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs font-mono"></div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- ROM Data (exact match to cache_demo.vhd) ---
+    const LIST_NAMES = [
+      "List 0: Loop (16)",
+      "List 1: Conflict (12)",
+      "List 2: Pairs (16)",
+      "List 3: Random (16)"
+    ];
+    const ROM = [
+      [0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3],
+      [0, 4, 0, 4, 0, 4, 0, 4, 0, 4, 0, 4],
+      [0, 1, 4, 5, 0, 1, 4, 5, 0, 1, 4, 5, 0, 1, 4, 5],
+      [10, 5, 10, 4, 9, 3, 7, 14, 13, 11, 7, 14, 13, 11, 6, 12]
+    ];
+    const VIEW_NAMES = [
+      "View 0: Boxes",
+      "View 1: Last Num",
+      "View 2: Hits",
+      "View 3: Misses"
+    ];
+    const HEX_CHARS = ["0","1","2","3","4","5","6","7","8","9","A","b","C","d","E","F","-"," ","P"];
+
+    // 7-segment bitmasks: g f e d c b a (active-high '1' = lit)
+    const SEG7 = {
+      0: "0111111", 1: "0000110", 2: "1011011", 3: "1001111",
+      4: "1100110", 5: "1101101", 6: "1111101", 7: "0000111",
+      8: "1111111", 9: "1101111", 10: "1110111", 11: "1111100",
+      12: "0111001", 13: "1011110", 14: "1111001", 15: "1110001",
+      16: "1000000", 17: "0000000", 18: "1110011"
+    };
+
+    // --- State (1-for-1 with cache_demo.vhd) ---
+    let valid = [0, 0, 0, 0];
+    let tagMem = [0, 0, 0, 0];
+    let lst = 0;
+    let pos = 0;
+    let view = 0;
+    let hits = 0;
+    let miss = 0;
+    let last = 0;
+    let lastOk = false;
+    let running = false;
+    let flashActive = false;
+    let beepActive = false;
+    let ledHit = false;
+    let ledMiss = false;
+    let lastBox = -1;
+    let lastWasHit = null;
+    let stepLog = [];
+
+    let runTimer = null;
+    let flashTimer = null;
+    let beepTimer = null;
+    let audioCtx = null;
+
+    // --- Web Audio 2 kHz Beep (180 ms) ---
+    function playBeep() {
+      if (!document.getElementById("soundToggle").checked) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "square";
+        osc.frequency.value = 2000;
+        gain.gain.value = 0.04;
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.18);
+      } catch (_) {}
+    }
+
+    function stopRunTimer() {
+      if (runTimer) { clearTimeout(runTimer); runTimer = null; }
+      running = false;
+    }
+
+    function clearCache() {
+      valid = [0, 0, 0, 0];
+      hits = 0;
+      miss = 0;
+      pos = 0;
+      lastOk = false;
+      ledHit = false;
+      ledMiss = false;
+      lastBox = -1;
+      lastWasHit = null;
+      stepLog = [];
+    }
+
+    function doStep() {
+      const len = ROM[lst].length;
+      if (pos >= len) return;
+      const num = ROM[lst][pos];
+      const box = num % 4;
+      const tag = Math.floor(num / 4);
+      const isHit = (valid[box] === 1 && tagMem[box] === tag);
+
+      valid[box] = 1;
+      tagMem[box] = tag;
+      if (isHit) {
+        hits += 1;
+        ledHit = true;
+        ledMiss = false;
+      } else {
+        miss += 1;
+        ledHit = false;
+        ledMiss = true;
+        triggerBeep();
+      }
+      last = num;
+      lastOk = true;
+      lastBox = box;
+      lastWasHit = isHit;
+      stepLog[pos] = isHit ? "hit" : "miss";
+      pos += 1;
+    }
+
+    function triggerBeep() {
+      beepActive = true;
+      if (beepTimer) clearTimeout(beepTimer);
+      playBeep();
+      beepTimer = setTimeout(() => {
+        beepActive = false;
+        render();
+      }, 180);
+    }
+
+    function scheduleAutoTick() {
+      if (!running) return;
+      runTimer = setTimeout(() => {
+        if (!running) return;
+        const len = ROM[lst].length;
+        if (pos === len) {
+          running = false;
+          render();
+        } else {
+          doStep();
+          render();
+          scheduleAutoTick();
+        }
+      }, 450);
+    }
+
+    // --- Button Handlers ---
+    document.getElementById("btnKey1").addEventListener("click", () => {
+      stopRunTimer();
+      const len = ROM[lst].length;
+      if (pos === len) {
+        clearCache();
+      } else {
+        doStep();
+      }
+      render();
+    });
+
+    document.getElementById("btnKey2").addEventListener("click", () => {
+      stopRunTimer();
+      clearCache();
+      running = true;
+      render();
+      scheduleAutoTick();
+    });
+
+    document.getElementById("btnKey3").addEventListener("click", () => {
+      stopRunTimer();
+      clearCache();
+      lst = (lst + 1) % 4;
+      flashActive = true;
+      if (flashTimer) clearTimeout(flashTimer);
+      flashTimer = setTimeout(() => {
+        flashActive = false;
+        render();
+      }, 1600);
+      render();
+    });
+
+    document.getElementById("btnKey4").addEventListener("click", () => {
+      flashActive = false;
+      if (flashTimer) { clearTimeout(flashTimer); flashTimer = null; }
+      view = (view + 1) % 4;
+      render();
+    });
+
+    document.getElementById("btnReset").addEventListener("click", () => {
+      stopRunTimer();
+      flashActive = false;
+      if (flashTimer) { clearTimeout(flashTimer); flashTimer = null; }
+      clearCache();
+      render();
+    });
+
+    document.getElementById("polarityToggle").addEventListener("change", render);
+
+    // --- Compute 4 Display Digits (Section 5) ---
+    function getDigits() {
+      let d = [17, 17, 17, 17];
+      if (flashActive) {
+        d[0] = 18;
+        d[3] = lst;
+      } else if (view === 0) {
+        for (let k = 0; k < 4; k++) {
+          d[k] = valid[k] === 1 ? (tagMem[k] * 4 + k) : 16;
+        }
+      } else if (view === 1) {
+        if (lastOk) {
+          d[3] = last;
+        } else {
+          d = [16, 16, 16, 16];
+        }
+      } else if (view === 2) {
+        if (hits >= 10) { d[2] = 1; d[3] = hits - 10; }
+        else { d[3] = hits; }
+      } else {
+        if (miss >= 10) { d[2] = 1; d[3] = miss - 10; }
+        else { d[3] = miss; }
+      }
+      return d;
+    }
+
+    // --- SVG 7-Segment Renderer ---
+    function segSvg(code) {
+      const mask = SEG7[code] || "0000000";
+      const on = (idx) => mask[idx] === "1";
+      const fill = (idx) => on(idx) ? "#ff3b30" : "#1f242e";
+      const glow = (idx) => on(idx) ? 'style="filter: drop-shadow(0 0 4px rgba(255,59,48,0.85));"' : "";
+      return `
+        <svg viewBox="0 0 64 104" class="w-full h-20 sm:h-24">
+          <polygon points="14,6 50,6 45,14 19,14" fill="${fill(6)}" ${glow(6)} />
+          <polygon points="52,8 56,12 56,48 52,51 46,45 46,16" fill="${fill(5)}" ${glow(5)} />
+          <polygon points="52,53 56,56 56,92 52,96 46,88 46,59" fill="${fill(4)}" ${glow(4)} />
+          <polygon points="19,90 45,90 50,98 14,98" fill="${fill(3)}" ${glow(3)} />
+          <polygon points="12,53 18,59 18,88 12,96 8,92 8,56" fill="${fill(2)}" ${glow(2)} />
+          <polygon points="12,8 18,16 18,45 12,51 8,48 8,12" fill="${fill(1)}" ${glow(1)} />
+          <polygon points="14,52 19,47 45,47 50,52 45,57 19,57" fill="${fill(0)}" ${glow(0)} />
+        </svg>
+      `;
+    }
+
+    function invertBits(str) {
+      return str.split("").map((c) => (c === "1" ? "0" : "1")).join("");
+    }
+
+    function setLedStyle(el, active, colorHex) {
+      if (active) {
+        el.style.backgroundColor = colorHex;
+        el.style.boxShadow = `0 0 10px ${colorHex}`;
+      } else {
+        el.style.backgroundColor = "transparent";
+        el.style.boxShadow = "none";
+      }
+    }
+
+    // --- Render UI ---
+    function render() {
+      const digits = getDigits();
+      document.getElementById("segContainer").innerHTML = digits.map((c) =>
+        `<div class="bg-[#0f131b] rounded-lg p-1.5 border border-[#1f2633]">${segSvg(c)}</div>`
+      ).join("");
+
+      document.getElementById("viewBadge").textContent = flashActive ? `Flash: P  ${lst}` : VIEW_NAMES[view];
+
+      setLedStyle(document.getElementById("led0"), ledHit, "#22c55e");
+      setLedStyle(document.getElementById("led1"), ledMiss, "#ef4444");
+      setLedStyle(document.getElementById("led2"), false, "#999");
+      setLedStyle(document.getElementById("led3"), running, "#3b82f6");
+      setLedStyle(document.getElementById("buzDot"), beepActive, "#f59e0b");
+
+      document.getElementById("hitsVal").textContent = hits;
+      document.getElementById("missVal").textContent = miss;
+
+      // Cache Table
+      const rows = [];
+      for (let k = 0; k < 4; k++) {
+        const storedNum = tagMem[k] * 4 + k;
+        const isUpdated = (k === lastBox);
+        let rowBg = "";
+        if (isUpdated && lastWasHit === true) rowBg = "bg-green-500/10";
+        else if (isUpdated && lastWasHit === false) rowBg = "bg-red-500/10";
+
+        rows.push(`
+          <tr class="border-b border-[#242c3a] last:border-b-0 ${rowBg}">
+            <td class="py-1.5 px-2 font-semibold text-white">Box ${k}</td>
+            <td class="py-1.5 px-2 text-[#d1d5db]">${valid[k]}</td>
+            <td class="py-1.5 px-2 text-[#d1d5db]">${valid[k] ? tagMem[k] : "-"}</td>
+            <td class="py-1.5 px-2 font-semibold text-white">${valid[k] ? `${storedNum} (${HEX_CHARS[storedNum]})` : "-"}</td>
+          </tr>
+        `);
+      }
+      document.getElementById("cacheRows").innerHTML = rows.join("");
+
+      // Decode Readout
+      const decodeEl = document.getElementById("decodeBox");
+      if (lastOk) {
+        const b = last % 4;
+        const t = Math.floor(last / 4);
+        const badge = lastWasHit
+          ? `<span class="text-[#4ade80] font-bold">HIT</span>`
+          : `<span class="text-[#f87171] font-bold">MISS (beep)</span>`;
+        decodeEl.innerHTML = `Last: <span class="text-white font-semibold">${last} (${HEX_CHARS[last]})</span> &rarr; box = ${last} mod 4 = <span class="text-white font-semibold">${b}</span>, tag = ${last} / 4 = <span class="text-white font-semibold">${t}</span> &rarr; ${badge}`;
+      } else {
+        decodeEl.innerHTML = `Press <span class="text-white font-semibold">KEY1</span> to step or <span class="text-white font-semibold">KEY2</span> to auto-run.`;
+      }
+
+      // ROM Sequence Strip
+      document.getElementById("listTitle").textContent = LIST_NAMES[lst];
+      const list = ROM[lst];
+      document.getElementById("romStrip").innerHTML = list.map((n, idx) => {
+        const isNext = (idx === pos);
+        const status = stepLog[idx];
+        let cls = "bg-[#0d121a] border-[#242c3a] text-[#9ca3af]";
+        if (status === "hit") cls = "bg-green-500/15 border-green-500/40 text-[#4ade80] font-semibold";
+        else if (status === "miss") cls = "bg-red-500/15 border-red-500/40 text-[#f87171] font-semibold";
+        if (isNext) cls += " ring-2 ring-[#3b82f6] text-white font-bold";
+        return `
+          <div class="border rounded py-1 text-center text-xs font-mono ${cls}" title="Step ${idx}: ${n} (box ${n % 4}, tag ${Math.floor(n / 4)})">
+            ${HEX_CHARS[n]}
+          </div>
+        `;
+      }).join("");
+
+      // Live VHDL Signals
+      const activeLow = document.getElementById("polarityToggle").checked;
+      document.getElementById("polLabel").textContent = activeLow ? "Active-Low (Kit)" : "Active-High (VWF)";
+      let ledBits = `${running ? 1 : 0}0${ledMiss ? 1 : 0}${ledHit ? 1 : 0}`;
+      let segD3 = SEG7[digits[3]];
+      if (activeLow) {
+        ledBits = invertBits(ledBits.slice(0, 1)) + "1" + invertBits(ledBits.slice(2));
+        segD3 = invertBits(segD3);
+      }
+      document.getElementById("pinReadout").innerHTML = `
+        <div class="bg-[#0d121a] border border-[#242c3a] rounded px-2.5 py-1.5 text-[#d1d5db]">led[3..0]: <span class="font-bold text-white">${ledBits}</span></div>
+        <div class="bg-[#0d121a] border border-[#242c3a] rounded px-2.5 py-1.5 text-[#d1d5db]">buzzer: <span class="font-bold text-white">${beepActive ? 1 : 0}</span></div>
+        <div class="bg-[#0d121a] border border-[#242c3a] rounded px-2.5 py-1.5 text-[#d1d5db]">DIG4 seg: <span class="font-bold text-white">${segD3}</span></div>
+      `;
+    }
+
+    render();
+  </script>
+</body>
+</html>

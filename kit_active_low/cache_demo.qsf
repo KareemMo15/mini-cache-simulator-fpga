@@ -1,0 +1,60 @@
+set_global_assignment -name FAMILY "Cyclone IV E"
+set_global_assignment -name DEVICE EP4CE6E22C8
+set_global_assignment -name TOP_LEVEL_ENTITY cache_demo
+set_global_assignment -name ORIGINAL_QUARTUS_VERSION 13.1
+set_global_assignment -name PROJECT_CREATION_TIME_DATE "04:58:49  DECEMBER 09, 2026"
+set_global_assignment -name LAST_QUARTUS_VERSION 13.1
+set_global_assignment -name PROJECT_OUTPUT_DIRECTORY output_files
+set_global_assignment -name MIN_CORE_JUNCTION_TEMP 0
+set_global_assignment -name MAX_CORE_JUNCTION_TEMP 85
+set_global_assignment -name ERROR_CHECK_FREQUENCY_DIVISOR 1
+set_global_assignment -name NOMINAL_CORE_SUPPLY_VOLTAGE 1.2V
+set_global_assignment -name EDA_SIMULATION_TOOL "ModelSim-Altera (Verilog)"
+set_global_assignment -name EDA_OUTPUT_DATA_FORMAT "VERILOG HDL" -section_id eda_simulation
+set_global_assignment -name VHDL_FILE cache_demo.vhd
+set_global_assignment -name PARTITION_NETLIST_TYPE SOURCE -section_id Top
+set_global_assignment -name PARTITION_FITTER_PRESERVATION_LEVEL PLACEMENT_AND_ROUTING -section_id Top
+set_global_assignment -name PARTITION_COLOR 16764057 -section_id Top
+
+# RZ-EasyFPGA A2.2 I/O standard & unused pins safety setting
+set_global_assignment -name STRATIX_DEVICE_IO_STANDARD "3.3-V LVTTL"
+set_global_assignment -name RESERVE_ALL_UNUSED_PINS "AS INPUT TRI-STATED WITH WEAK PULL-UP"
+
+# Clock & Reset
+set_location_assignment PIN_23 -to clk
+set_location_assignment PIN_25 -to rst_n
+
+# Pushbuttons (KEY1..KEY4)
+set_location_assignment PIN_88 -to key_n[0]
+set_location_assignment PIN_89 -to key_n[1]
+set_location_assignment PIN_90 -to key_n[2]
+set_location_assignment PIN_91 -to key_n[3]
+
+# LEDs (LED1..LED4)
+set_location_assignment PIN_87 -to led[0]
+set_location_assignment PIN_86 -to led[1]
+set_location_assignment PIN_85 -to led[2]
+set_location_assignment PIN_84 -to led[3]
+
+# Buzzer
+set_location_assignment PIN_110 -to buzzer
+
+# 7-Segment Display (a..g + dp)
+set_location_assignment PIN_128 -to seg[0]
+set_location_assignment PIN_121 -to seg[1]
+set_location_assignment PIN_125 -to seg[2]
+set_location_assignment PIN_129 -to seg[3]
+set_location_assignment PIN_132 -to seg[4]
+set_location_assignment PIN_126 -to seg[5]
+set_location_assignment PIN_124 -to seg[6]
+set_location_assignment PIN_127 -to dp
+
+# 7-Segment Digit Selects (DIG1..DIG4)
+set_location_assignment PIN_137 -to dig_n[0]
+set_location_assignment PIN_136 -to dig_n[1]
+set_location_assignment PIN_135 -to dig_n[2]
+set_location_assignment PIN_133 -to dig_n[3]
+
+set_global_assignment -name EDA_NETLIST_WRITER_OUTPUT_DIR "C:/Users/ASUS/Desktop/cache_demo/simulation/qsim/" -section_id eda_simulation
+set_global_assignment -name EDA_GENERATE_FUNCTIONAL_NETLIST ON -section_id eda_simulation
+set_instance_assignment -name PARTITION_HIERARCHY root_partition -to | -section_id Top

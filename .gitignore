@@ -1,0 +1,27 @@
+# Quartus II build & simulation artifacts
+db/
+incremental_db/
+output_files/
+simulation/
+greybox_tmp/
+hc_output/
+*.rpt
+*.summary
+*.smsg
+*.pin
+*.done
+*.qws
+*.bak
+*.orig
+*.sof
+*.pof
+*.jic
+*.rbf
+*.ttf
+*.jam
+*.jbc
+*.ekp
+*.wlf
+transcript
+vsim.wlf
+*.qdf
