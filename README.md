@@ -33,3 +33,11 @@ For any 4-bit number `num` (`0..15`):
 | `1` | Conflict | `0, 4` × 6 (12 items) | `0` | `12` | `4---` |
 | `2` | Pairs | `0, 1, 4, 5` × 4 (16 items) | `0` | `16` | `45--` |
 | `3` | Random | `A, 5, A, 4, 9, 3, 7, E, d, b, 7, E, d, b, 6, C` (16 items) | `3` | `13` | `Cd6b` |
+
+## Contributors
+
+Created with the help of:
+- **Kareem** ([@KareemMo15](https://github.com/KareemMo15))
+- **Fatema Tharwat**
+- **Essam Mohamed**
+- **Yousef Ashraf**
