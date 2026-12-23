@@ -39,7 +39,7 @@ set_location_assignment PIN_84 -to led[3]
 # Buzzer
 set_location_assignment PIN_110 -to buzzer
 
-# 7-Segment Display (a..g)
+# 7-Segment Display (a..g + dp)
 set_location_assignment PIN_128 -to seg[0]
 set_location_assignment PIN_121 -to seg[1]
 set_location_assignment PIN_125 -to seg[2]
@@ -47,6 +47,7 @@ set_location_assignment PIN_129 -to seg[3]
 set_location_assignment PIN_132 -to seg[4]
 set_location_assignment PIN_126 -to seg[5]
 set_location_assignment PIN_124 -to seg[6]
+set_location_assignment PIN_127 -to dp
 
 # 7-Segment Digit Selects (DIG1..DIG4)
 set_location_assignment PIN_137 -to dig_n[0]
@@ -54,6 +55,10 @@ set_location_assignment PIN_136 -to dig_n[1]
 set_location_assignment PIN_135 -to dig_n[2]
 set_location_assignment PIN_133 -to dig_n[3]
 
-set_global_assignment -name EDA_NETLIST_WRITER_OUTPUT_DIR "simulation/qsim/" -section_id eda_simulation
+set_global_assignment -name EDA_NETLIST_WRITER_OUTPUT_DIR "C:/Users/ASUS/Desktop/Arch_Project_Active_High/simulation/qsim/" -section_id eda_simulation
 set_global_assignment -name EDA_GENERATE_FUNCTIONAL_NETLIST ON -section_id eda_simulation
+
+set_global_assignment -name VECTOR_WAVEFORM_FILE Waveform.vwf
+set_global_assignment -name VECTOR_WAVEFORM_FILE Table2A.vwf
+set_global_assignment -name VECTOR_WAVEFORM_FILE AllFunctionallitiesVWF.vwf
 set_instance_assignment -name PARTITION_HIERARCHY root_partition -to | -section_id Top

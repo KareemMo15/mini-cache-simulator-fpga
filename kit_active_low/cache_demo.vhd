@@ -1,18 +1,3 @@
--- ============================================================
---  4-line direct-mapped cache demo (hits and misses only)
---  Quartus II 13.1 - RZ-EasyFPGA A2.2 (EP4CE6E22C8)
---
---  KEY1 : step one number        KEY2 : run the whole list
---  KEY3 : next list              KEY4 : next display view
---  RESET: clear the cache (red button)
---
---  Lists : 0 loop, 1 conflict, 2 pairs, 3 random
---  Views : 0 box contents, 1 last number, 2 hits, 3 misses
---  LED1 = hit   LED2 = miss   LED4 = running   Buzzer = beep on miss
---
---  For a number "num" (0..15):  box = num mod 4,  tag = num / 4
---  Board: 50 MHz clock, keys/LEDs/segments/digits are on with '0'.
--- ============================================================
 library ieee;
 use ieee.std_logic_1164.all;
 
@@ -32,7 +17,6 @@ end cache_demo;
 architecture rtl of cache_demo is
 
   -- 10 ms = 500000 clocks at 50 MHz.
-  -- For simulation change TICK_CLKS to 10, then back to 500000 for the board.
   constant TICK_CLKS : integer := 500000;
   constant SCAN_CLKS : integer := TICK_CLKS / 10; -- 1 ms per digit (50000 clocks)
 
@@ -44,8 +28,6 @@ architecture rtl of cache_demo is
      0, 1, 4, 5,  0, 1, 4, 5,  0, 1, 4, 5,  0, 1, 4, 5,     -- 2 pairs
     10, 5,10, 4,  9, 3, 7,14, 13,11, 7,14, 13,11, 6,12);    -- 3 random
 
-  -- Seven segment patterns (g f e d c b a, 0 = lit)
-  -- code 0..15 = hex digit, 16 = "-", 17 = blank, 18 = "P"
   function seg7 (code : integer) return std_logic_vector is
   begin
     case code is
@@ -80,8 +62,6 @@ architecture rtl of cache_demo is
   signal last_raw : std_logic_vector(4 downto 0) := "11111";
   signal stable   : std_logic_vector(4 downto 0) := "11111";
   signal press    : std_logic_vector(4 downto 0) := "00000";
-        -- press(0)=KEY1  press(1)=KEY2  press(2)=KEY3  press(3)=KEY4  press(4)=RESET
-        -- each one is '1' for one clock when that key is pushed
 
   -- cache memory: 4 boxes, each has a valid bit and a tag
   type tag_type is array (0 to 3) of integer range 0 to 3;
@@ -309,7 +289,7 @@ begin
   end process;
 
   ------------------------------------------------------------
-  -- 6) Outputs (show one digit at a time + active-low LEDs)
+  -- 6) Outputs
   ------------------------------------------------------------
   process (scan_idx, d0, d1, d2, d3)
   begin
@@ -331,10 +311,10 @@ begin
 
   dp <= '1';                  -- decimal point off
 
-  led(0) <= not led_hit;      -- LED1 hit     ('0' = on)
-  led(1) <= not led_miss;     -- LED2 miss    ('0' = on)
+  led(0) <= not led_hit;      -- LED1 hit 
+  led(1) <= not led_miss;     -- LED2 miss
   led(2) <= '1';              -- LED3 off
-  led(3) <= not running;      -- LED4 running ('0' = on)
+  led(3) <= not running;      -- LED4 running
 
   buzzer <= '1' when (beep > 0 and (count mod 25000) < 12500) else '0';   -- swap '1'/'0' if buzzer is active-low
 

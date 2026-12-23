@@ -55,6 +55,6 @@ set_location_assignment PIN_136 -to dig_n[1]
 set_location_assignment PIN_135 -to dig_n[2]
 set_location_assignment PIN_133 -to dig_n[3]
 
-set_global_assignment -name EDA_NETLIST_WRITER_OUTPUT_DIR "C:/Users/ASUS/Desktop/cache_demo/simulation/qsim/" -section_id eda_simulation
+set_global_assignment -name EDA_NETLIST_WRITER_OUTPUT_DIR "C:/Users/ASUS/Desktop/Arch_Project_Active_Low/simulation/qsim/" -section_id eda_simulation
 set_global_assignment -name EDA_GENERATE_FUNCTIONAL_NETLIST ON -section_id eda_simulation
 set_instance_assignment -name PARTITION_HIERARCHY root_partition -to | -section_id Top

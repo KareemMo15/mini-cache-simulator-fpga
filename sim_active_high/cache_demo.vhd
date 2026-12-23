@@ -1,18 +1,3 @@
--- ============================================================
---  4-line direct-mapped cache demo (hits and misses only)
---  Quartus II 13.1 - ACTIVE-HIGH VERSION FOR VWF SIMULATION
---
---  KEY1 : step one number        KEY2 : run the whole list
---  KEY3 : next list              KEY4 : next display view
---  RESET: clear the cache (red button)
---
---  Lists : 0 loop, 1 conflict, 2 pairs, 3 random
---  Views : 0 box contents, 1 last number, 2 hits, 3 misses
---  LED1 = hit   LED2 = miss   LED4 = running   Buzzer = beep on miss
---
---  For a number "num" (0..15):  box = num mod 4,  tag = num / 4
---  Simulation: keys/LEDs/segments/digits are active-high ('1' = on/pressed).
--- ============================================================
 library ieee;
 use ieee.std_logic_1164.all;
 
@@ -30,7 +15,6 @@ end cache_demo;
 
 architecture rtl of cache_demo is
 
-  -- Set to 10 for VWF simulation (use 500000 with the active-low board version).
   constant TICK_CLKS : integer := 10;
   constant SCAN_CLKS : integer := TICK_CLKS / 10; -- 1 clock per digit in sim
 
@@ -39,11 +23,9 @@ architecture rtl of cache_demo is
   constant ROM : rom_type := (
      0, 1, 2, 3,  0, 1, 2, 3,  0, 1, 2, 3,  0, 1, 2, 3,     -- 0 loop
      0, 4, 0, 4,  0, 4, 0, 4,  0, 4, 0, 4,  0, 0, 0, 0,     -- 1 conflict
-     0, 1, 4, 5,  0, 1, 4, 5,  0, 1, 4, 5,  0, 1, 4, 5,     -- 2 pairs
+     0, 1, 4, 5,  0, 1, 4, 5,  0, 1, 4, 5,  0, 1, 4, 5,     -- 2 pairs------
     10, 5,10, 4,  9, 3, 7,14, 13,11, 7,14, 13,11, 6,12);    -- 3 random
 
-  -- Seven segment patterns (g f e d c b a, 1 = lit)
-  -- code 0..15 = hex digit, 16 = "-", 17 = blank, 18 = "P"
   function seg7 (code : integer) return std_logic_vector is
   begin
     case code is
@@ -78,8 +60,6 @@ architecture rtl of cache_demo is
   signal last_raw : std_logic_vector(4 downto 0) := "00000";
   signal stable   : std_logic_vector(4 downto 0) := "00000";
   signal press    : std_logic_vector(4 downto 0) := "00000";
-        -- press(0)=KEY1  press(1)=KEY2  press(2)=KEY3  press(3)=KEY4  press(4)=RESET
-        -- each one is '1' for one clock when that key is pushed
 
   -- cache memory: 4 boxes, each has a valid bit and a tag
   type tag_type is array (0 to 3) of integer range 0 to 3;
@@ -95,7 +75,7 @@ architecture rtl of cache_demo is
   signal last     : integer range 0 to 15 := 0;    -- last number used
   signal last_ok  : std_logic := '0';              -- '1' after the first step
   signal running  : std_logic := '0';
-  signal run_cnt  : integer range 0 to 44  := 0;   -- counts ticks
+  signal run_cnt  : integer range 0 to 5  := 0;   -- counts ticks
   signal flash    : integer range 0 to 160 := 0;   -- "P  n" message timer
   signal beep     : integer range 0 to 18  := 0;   -- buzzer timer
   signal led_hit  : std_logic := '0';
@@ -142,7 +122,7 @@ begin
   end process;
 
   ------------------------------------------------------------
-  -- 2) Keys (active-high): remove bounce and make a one-clock
+  -- 2) Keys: remove bounce and make a one-clock
   --    pulse when pushed ('0' -> '1').
   ------------------------------------------------------------
   raw <= rst_n & key_n;
@@ -191,7 +171,7 @@ begin
         if flash > 0 then flash <= flash - 1; end if;
         if beep  > 0 then beep  <= beep  - 1; end if;
         if running = '1' then
-          if run_cnt = 44 then
+          if run_cnt = 5 then
             run_cnt <= 0;
             if pos = len then
               running <= '0';                  -- list finished
@@ -212,6 +192,7 @@ begin
       elsif press(1) = '1' then                -- KEY2: run
         clr := '1';
         running <= '1';
+		  flash <= 0;
         run_cnt <= 0;
       elsif press(2) = '1' then                -- KEY3: next list
         clr := '1';
@@ -306,7 +287,7 @@ begin
   end process;
 
   ------------------------------------------------------------
-  -- 6) Outputs (active-high: '1' = on, '0' = off)
+  -- 6) Outputs
   ------------------------------------------------------------
   process (scan_idx, d0, d1, d2, d3)
   begin
@@ -326,11 +307,10 @@ begin
     end case;
   end process;
 
-  led(0) <= led_hit;          -- LED1 hit     ('1' = on)
-  led(1) <= led_miss;         -- LED2 miss    ('1' = on)
+  led(0) <= led_hit;          -- LED1 hit
+  led(1) <= led_miss;         -- LED2 miss 
   led(2) <= '0';              -- LED3 off
-  led(3) <= running;          -- LED4 running ('1' = on)
-
+  led(3) <= running;          -- LED4 running
   buzzer <= '1' when (beep > 0 and (count mod 25000) < 12500) else '0';
 
 end rtl;
